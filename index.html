@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Discover and stream licensed films on Movie website.">
 <title>Movie website | Stream films online</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="window.__supabaseCdnError=true"></script>
 <style>
 :root{--bg:#08090d;--panel:#151821;--panel2:#20232d;--text:#f4f4f6;--muted:#a5a7b1;--red:#e50914;--line:#30333e}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Arial,sans-serif}
@@ -82,8 +82,52 @@ $('movieForm').addEventListener('submit',async e=>{e.preventDefault();if(!curren
  const row={title:$('title').value.trim(),genre:$('genre').value,release_year:$('year').value?Number($('year').value):null,language:$('language').value.trim(),poster_url:poster||null,video_url:video,description:$('description').value.trim()};
  const btn=e.submitter;btn.disabled=true;btn.textContent='Publishing…';const {error}=await db.from('movies').insert(row);btn.disabled=false;btn.textContent='Publish movie';
  if(error){showAdminMessage(error.message,'error');return}e.target.reset();showAdminMessage('Movie published for all visitors.','ok');await loadAdminList();await loadMovies()});
-async function init(){if(!SUPABASE_URL.startsWith('https://')||SUPABASE_ANON_KEY.startsWith('PASTE_')){await loadMovies();return}
- try{db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data}=await db.auth.getSession();currentUser=data.session?.user||null;db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;refreshAuthUI()});refreshAuthUI();await loadMovies()}catch(e){setStatus('Supabase setup error: '+e.message,'error')}}
+async function init(){
+  $('count').textContent='Checking connection…';
+
+  if(!SUPABASE_URL.startsWith('https://') || !SUPABASE_ANON_KEY){
+    $('count').textContent='Connection not configured';
+    setStatus('Supabase setup error: project URL or publishable key is missing.','error');
+    return;
+  }
+
+  // The Supabase CDN must load before window.supabase.createClient is available.
+  if(!window.supabase || typeof window.supabase.createClient !== 'function'){
+    $('count').textContent='Connection failed';
+    setStatus(
+      window.__supabaseCdnError
+        ? 'Could not load the Supabase JavaScript library from its CDN. Check your internet connection, ad/script blockers, or CDN access, then reload.'
+        : 'Supabase JavaScript library is not available yet. Reload the page and check the browser Console for script-loading errors.',
+      'error'
+    );
+    return;
+  }
+
+  try{
+    db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+    // A timeout prevents the page from appearing to connect forever.
+    const sessionResult = await Promise.race([
+      db.auth.getSession(),
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error('Supabase connection timed out. Check your network, project status, and browser Console.')),15000))
+    ]);
+
+    if(sessionResult.error) throw sessionResult.error;
+
+    currentUser=sessionResult.data.session?.user||null;
+    db.auth.onAuthStateChange((_event,session)=>{
+      currentUser=session?.user||null;
+      refreshAuthUI();
+    });
+
+    refreshAuthUI();
+    await loadMovies();
+  }catch(e){
+    $('count').textContent='Could not connect';
+    setStatus('Supabase connection error: '+(e?.message||String(e)),'error');
+    console.error('Supabase initialization failed:',e);
+  }
+}
 init();
 </script>
 </body></html>
