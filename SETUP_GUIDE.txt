@@ -1,0 +1,76 @@
+MOVIE WEBSITE V2 — SETUP GUIDE
+================================
+
+WHAT YOU GET
+- Netflix-style responsive website.
+- Shared movie catalogue stored in Supabase.
+- Public visitors can browse and play listed movies.
+- Admin login; only the configured admin email can add/delete catalogue entries.
+- Search, genre filters, movie details and HTML5 video player.
+- Free static hosting using GitHub Pages.
+
+IMPORTANT LIMITATION
+This starter stores movie details and publicly accessible video URLs, not movie video files.
+Use direct MP4/HLS URLs from a video host that permits your intended public/commercial streaming.
+Do not use copyrighted movies without distribution and streaming permission.
+Supabase and GitHub free tiers have limits and can change; check their current terms.
+No ad network is installed or guaranteed to approve the site.
+
+STEP 1 — CREATE A SUPABASE PROJECT
+1. Go to https://supabase.com/ and create a free account/project.
+2. In the project dashboard, open SQL Editor > New query.
+3. Open supabase_setup.sql from this package.
+4. Replace admin@example.com in BOTH admin policies with your own admin email.
+5. Run the SQL script.
+6. Go to Authentication > Users and add/invite your admin email. Set a strong password.
+   If the dashboard requires email confirmation, confirm the account before signing in.
+7. Open Project Settings > API (or API Keys).
+8. Copy the Project URL and the anon/public key. The public/anon key is meant for browser use.
+   NEVER copy a service_role key or secret key into the website.
+
+STEP 2 — CONNECT THE WEBSITE
+1. Open movie_website_v2.html in a text editor such as Notepad.
+2. Find these two lines near the bottom:
+   const SUPABASE_URL = "PASTE_SUPABASE_PROJECT_URL";
+   const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_PUBLIC_KEY";
+3. Replace the placeholders with your Project URL and anon/public key.
+4. Save the file.
+5. Open it in your browser to test. The public catalogue should load (initially empty).
+6. Click Admin login and sign in using the user created in Supabase Authentication.
+7. Add a movie with its title, poster URL and a public direct video URL.
+
+STEP 3 — PUBLISH FREE WITH GITHUB PAGES
+1. Create/sign in at https://github.com/
+2. Create a PUBLIC repository, for example movie-website.
+3. Upload movie_website_v2.html and rename it to index.html.
+4. Open repository Settings > Pages.
+5. Under Build and deployment, choose Deploy from a branch.
+6. Choose branch main and folder /(root), then Save.
+7. Wait for GitHub Pages to publish. Your public site address appears in Settings > Pages.
+
+HOW TO ADD MOVIES
+- Sign in with Admin login on the live site.
+- Enter title, genre, year, language, poster URL, direct video URL and description.
+- Click Publish movie.
+- The record is saved to Supabase and becomes visible to all visitors.
+
+VIDEO URL NOTES
+- A normal webpage/watch-page URL is usually NOT a direct video URL.
+- The video host must allow embedding/hotlinking and browser playback.
+- MP4 files need compatible encoding (H.264 video + AAC audio is broadly supported).
+- HLS streams (.m3u8) may not play natively in every browser; this starter's basic player is best for direct MP4 URLs.
+- This website does not provide unlimited free video storage or bandwidth.
+- Do not put passwords, private tokens, or service-role keys in video URLs.
+
+ADS / EARNING
+This starter does not include ads. First publish a compliant site with content you have rights to distribute,
+a privacy policy, contact/about information and useful descriptions. Then apply to an ad network such as
+Google AdSense. Approval is not guaranteed; follow the network's current content and traffic policies.
+Ad revenue depends on eligible traffic, geography, advertiser demand and policy compliance.
+
+SECURITY
+- The anon/public key is expected to be visible in the browser; Row Level Security policies protect data.
+- Keep the admin email in the SQL policies accurate.
+- Never put a Supabase service_role/secret key in this HTML file.
+- Use a unique, strong admin password and enable available account security protections.
+- Anyone who controls the configured admin email account may be able to manage the catalogue.
